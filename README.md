@@ -1,139 +1,153 @@
-# Acervo Rondoniense 🏛️
+# Acervo Rondoniense
 
-O **Acervo Rondoniense** é uma plataforma web para catalogação, preservação e difusão do patrimônio histórico, cultural e turístico do estado de Rondônia. O sistema permite que usuários colaborem enviando novas sugestões de patrimónios ou edições de registros existentes, contando com um fluxo de curadoria e aprovação por parte de administradores.
+Plataforma web desenvolvida para catalogação, preservação e divulgação do patrimônio histórico, cultural e turístico de Rondônia, com foco na organização e no acesso às informações sobre os patrimônios do estado.
 
-Este projeto foi desenvolvido como Trabalho de Conclusão de Curso (TCC).
+O projeto disponibiliza uma interface pública para consulta dos patrimônios cadastrados e um ambiente administrativo destinado ao gerenciamento dos registros e à análise das solicitações enviadas pelos colaboradores.
 
----
+## Objetivos
 
-## 🚀 Tecnologias Utilizadas
+- Centralizar informações sobre patrimônios históricos, culturais e turísticos de Rondônia.
+- Facilitar a consulta e a exploração dos registros pela população e por visitantes.
+- Permitir o envio de solicitações de criação e atualização de patrimônios.
+- Organizar o processo de análise e aprovação das contribuições.
+- Apoiar a preservação e a divulgação digital do patrimônio regional.
 
-- **Frontend:** React, Next.js / React Router, TypeScript, Tailwind CSS, Shadcn UI, Lucide React.
-- **Backend & Banco de Dados:** Supabase (PostgreSQL), Autenticação Nativa (GoTrue), Row Level Security (RLS).
+## Tecnologias utilizadas
 
----
+| Tecnologia | Finalidade |
+|---|---|
+| Next.js 16.2.0 | Framework para desenvolvimento da aplicação web |
+| React | Construção da interface e dos componentes |
+| TypeScript | Tipagem estática e organização do código |
+| Tailwind CSS | Estilização da interface |
+| Shadcn UI | Componentes de interface |
+| Supabase | Serviços de backend e integração com o banco de dados |
+| PostgreSQL 17.11.0.003 | Gerenciamento e armazenamento dos dados |
+| Supabase Auth | Autenticação e gerenciamento de usuários |
+| Row Level Security (RLS) | Controle de acesso aos registros do banco de dados |
+| Vercel | Hospedagem e implantação da aplicação |
+| Figma | Prototipação e planejamento da interface |
 
-## 🛠️ Arquitetura do Fluxo de Aprovação e Sincronização
+## Funcionalidades
 
-Para garantir o desempenho e a integridade dos dados, o projeto utiliza uma arquitetura baseada em **Triggers (Gatilhos) no PostgreSQL**. Este fluxo resolve de forma automatizada dois problemas críticos comuns em sistemas cadastrais:
+### Área pública
 
-### 1. Persistência Total da Ficha Técnica
-Quando o administrador aprova uma sugestão no painel (`AdminDashboard.tsx`), todos os campos preenchidos e revisados da ficha técnica — incluindo o **Estado de Conservação**, as **Referências Bibliográficas** e o **Nome do Autor/Colaborador** — são injetados diretamente na tabela oficial de `pontos_turisticos`.
+- Visualização dos patrimônios cadastrados.
+- Pesquisa e consulta de registros.
+- Acesso às informações históricas e descritivas.
+- Visualização de fotografias e dados relacionados aos patrimônios.
 
-### 2. Mecanismo Anti-Duplicação de Imagens
-Para evitar que imagens fiquem duplicadas na galeria pública caso uma sugestão seja reeditada ou aprovada múltiplas vezes, a função do banco realiza uma limpeza prévia estruturada:
-1. Identifica o ID do patrimônio associado.
-2. Executa um comando `DELETE` cirúrgico na tabela `galeria_fotos` para aquele ID específico.
-3. Realiza o loop de inserção (`INSERT`) com o novo lote de fotos revisado e formatado em JSONB pelo painel administrativo.
+### Área de colaboradores
 
----
+- Cadastro e autenticação de usuários.
+- Envio de solicitações para criação de novos patrimônios.
+- Envio de solicitações para atualização de registros existentes.
+- Inclusão de informações e fotografias nas solicitações.
 
-Atenção: alguns arquivos e outras informações foram omitidas por conterem dados sensíveis.
+### Área administrativa
 
-### AVISO DE DIREITOS AUTORAIS E PROPRIEDADE INTELECTUAL
+- Consulta das solicitações recebidas.
+- Análise das informações enviadas pelos colaboradores.
+- Aprovação ou rejeição das solicitações.
+- Registro do processamento da análise administrativa.
 
-Projeto: Acervo Rondoniense
+## Banco de dados
 
-Autora: Ana Clara de Jesus Régis
+O projeto utiliza PostgreSQL, por meio do Supabase, para armazenar os dados da aplicação.
 
-Ano: 2026
+Entre as principais tabelas utilizadas estão:
 
-Todos os direitos reservados ©
+| Tabela | Finalidade |
+|---|---|
+| `categorias` | Armazenamento das categorias dos patrimônios |
+| `pontos_turisticos` | Armazenamento dos registros de patrimônios |
+| `galeria_fotos` | Armazenamento das fotografias associadas aos patrimônios |
+| `solicitacoes_patrimonio` | Armazenamento das solicitações de criação e atualização |
 
+As tabelas possuem relacionamentos por meio de chaves estrangeiras, permitindo associar categorias, patrimônios, fotografias e solicitações.
 
-**1. PROPRIEDADE DO SOFTWARE**
+## Processamento automático das solicitações
 
-Este software, incluindo todo o seu código-fonte, arquitetura de banco de dados (tabelas, triggers, funções e relacionamentos no Supabase), interface gráfica, design e documentação associada, é de propriedade exclusiva da autora acima identificada, sendo protegido pelas leis de direitos autorais e de propriedade intelectual aplicáveis.
+O banco de dados possui a função `processar_aprovacao_patrimonio()`, executada pelo gatilho `trg_sincronizar_aprovacao`, configurado como `BEFORE UPDATE` na tabela `solicitacoes_patrimonio`.
 
-**2. RESTRIÇÕES DE USO**
+A função é responsável por executar operações quando uma solicitação muda para o status `aprovado`.
 
-O código contido neste repositório é disponibilizado estritamente para fins de avaliação académica, auditoria e portfólio pessoal. É expressamente proibida a:
-- Reprodução, duplicação ou cópia total ou parcial do sistema sem autorização prévia por escrito;
-- Comercialização, distribuição ou sublicenciamento do código ou do produto derivado;
-- Engenharia reversa ou utilização da estrutura de dados em aplicações comerciais de terceiros.
+O processamento contempla duas situações:
 
-**3. ISENÇÃO DE RESPONSABILIDADE**
+**1. Criação de patrimônio (`CRIAR`)**
 
-O software é fornecido "no estado em que se encontra" (as is), sem garantias de qualquer tipo, expressas ou implícitas, incluindo, mas não se limitando a, garantias de desempenho ou adequação a um propósito específico. Em nenhum caso a autora será responsável por quaisquer danos ou falhas decorrentes do uso inadequado deste código por terceiros.
+- Insere os dados da solicitação na tabela `pontos_turisticos`.
+- Recupera o identificador do patrimônio criado.
+- Registra esse identificador no campo `ponto_turistico_id` da solicitação.
+- Processa as fotografias enviadas, quando há imagens na solicitação.
 
----
+**2. Atualização de patrimônio (`ATUALIZAR`)**
 
-## ⚙️ Configuração Estrutural do Banco de Dados (Supabase)
+- Localiza o patrimônio por meio do campo `ponto_turistico_id`.
+- Atualiza os dados correspondentes na tabela `pontos_turisticos`.
+- Processa as fotografias enviadas, quando há imagens na solicitação.
 
-Abaixo está o script SQL definitivo que gerencia a integridade do ecossistema de aprovações. Ele deve ser executado no **SQL Editor** do Supabase:
+**Sincronização da galeria**
 
-```sql
--- 1. Remoção de vínculos antigos para evitar conflitos de cache
-DROP TRIGGER IF EXISTS trg_sincronizar_aprovacao ON public.solicitacoes_patrimonio;
-DROP FUNCTION IF EXISTS public.processar_aprovacao_patrimonio() CASCADE;
+Quando a solicitação contém um array não vazio em `fotos_sugeridas`, a função substitui as fotografias existentes do patrimônio pelas imagens recebidas.
 
--- 2. Criação da Função de Sincronização com sanitização de ENUM (UPPER) e Anti-Duplicação
-CREATE OR REPLACE FUNCTION public.processar_aprovacao_patrimonio()
-RETURNS TRIGGER AS $$
-DECLARE
-    novo_ponto_id UUID;
-    foto_item JSONB;
-BEGIN
-    IF (NEW.status = 'aprovado' AND (OLD.status IS NULL OR OLD.status != 'aprovado')) THEN
-        
-        -- Fluxo A: Inserção de Novo Patrimônio
-        IF UPPER(NEW.tipo_acao::text) = 'CRIAR' THEN
-            INSERT INTO public.pontos_turisticos (
-                nome, descricao_historica, estado_conservacao, referencias, autor_nome, slug, categoria_id
-            )
-            VALUES (
-                NEW.nome, NEW.descricao_historica, NEW.estado_conservacao, NEW.referencias, NEW.autor_nome, NEW.slug, NEW.categoria_id
-            )
-            RETURNING id INTO novo_ponto_id;
+Os dados das fotografias são obtidos dos campos `url_imagem` ou `url`, além de `legenda` e `e_principal`. Caso nenhuma imagem esteja marcada como principal, a primeira fotografia é definida automaticamente como principal.
 
-        -- Fluxo B: Atualização de Patrimônio Existente
-        ELSIF UPPER(NEW.tipo_acao::text) = 'ATUALIZAR' AND NEW.ponto_turistico_id IS NOT NULL THEN
-            UPDATE public.pontos_turisticos
-            SET nome = NEW.nome,
-                descricao_historica = NEW.descricao_historica,
-                estado_conservacao = NEW.estado_conservacao,
-                referencias = NEW.referencias,
-                autor_nome = NEW.autor_nome,
-                categoria_id = NEW.categoria_id
-            WHERE id = NEW.ponto_turistico_id;
-            
-            novo_ponto_id := NEW.ponto_turistico_id;
-        END IF;
+Quando `fotos_sugeridas` está vazio ou é `NULL`, as fotografias existentes são mantidas.
 
-        -- Resolução de Duplicidade na Galeria de Fotos
-        IF novo_ponto_id IS NOT NULL THEN
-            DELETE FROM public.galeria_fotos WHERE ponto_id = novo_ponto_id;
-            
-            IF NEW.fotos_sugeridas IS NOT NULL AND jsonb_array_length(NEW.fotos_sugeridas) > 0 THEN
-                FOR foto_item IN SELECT jsonb_array_elements(NEW.fotos_sugeridas) LOOP
-                    INSERT INTO public.galeria_fotos (ponto_id, url_imagem, legenda, e_principal)
-                    VALUES (
-                        novo_ponto_id, 
-                        COALESCE(foto_item->>'url_imagem', foto_item->>'url'), 
-                        COALESCE(foto_item->>'legenda', ''),
-                        COALESCE((foto_item->>'e_principal')::boolean, false)
-                    );
-                END LOOP;
-            END IF;
-        END IF;
+**Registro da análise**
 
-        NEW.analisado_em := NOW();
-    END IF;
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
+Após o processamento da aprovação, o campo `analisado_em` recebe a data e o horário da operação, por meio da função `NOW()`.
 
--- 3. Amarração do Gatilho à Tabela de Solicitações
-CREATE TRIGGER trg_sincronizar_aprovacao
-AFTER UPDATE ON public.solicitacoes_patrimonio
-FOR EACH ROW
-EXECUTE FUNCTION public.processar_aprovacao_patrimonio();
+A função está configurada com `SECURITY DEFINER` e `search_path=public`.
 
--- 4. Políticas de Segurança (Row Level Security - RLS)
-ALTER TABLE galeria_fotos ENABLE ROW LEVEL SECURITY;
+## Segurança e controle de acesso
 
-CREATE POLICY "Permitir leitura pública de fotos" 
-ON galeria_fotos FOR SELECT USING (true);
+O projeto utiliza os recursos de autenticação e segurança do Supabase.
 
-CREATE POLICY "Permitir controle total para service_role" 
-ON galeria_fotos FOR ALL TO service_role USING (true) WITH CHECK (true);
+- **Supabase Auth:** gerenciamento da autenticação dos usuários.
+- **Row Level Security (RLS):** aplicação de políticas de acesso diretamente no banco de dados.
+- **Controle administrativo:** determinadas operações são restritas a usuários identificados como administradores.
+- **Leitura pública:** as políticas da galeria permitem a consulta pública das fotografias.
+- **Operações administrativas:** as permissões de inserção e gerenciamento são controladas pelas políticas configuradas no banco de dados.
+
+As políticas RLS são aplicadas às tabelas conforme as permissões definidas para cada operação e perfil de acesso.
+
+## Estrutura do projeto
+
+A aplicação está organizada em diretórios que separam as responsabilidades da interface, dos componentes reutilizáveis, das funcionalidades e da integração com os serviços do Supabase.
+
+A estrutura pode ser consultada diretamente no repositório, considerando a organização atual dos arquivos do projeto.
+
+## Execução do projeto
+
+Para executar a aplicação localmente:
+
+1. Clone o repositório.
+2. Acesse a pasta do projeto.
+3. Instale as dependências.
+4. Configure as variáveis de ambiente necessárias para a conexão com o Supabase.
+5. Execute o servidor de desenvolvimento.
+
+Comandos básicos:
+
+```bash
+git clone URL_DO_REPOSITORIO
+cd acervo-rondoniense
+npm install
+npm run dev
+```
+
+As variáveis de ambiente devem ser configuradas localmente, conforme os nomes utilizados pela aplicação. Não compartilhe arquivos `.env` nem publique chaves privadas ou credenciais no repositório.
+
+## Testes
+
+O projeto possui cenários de teste identificados de CT01 a CT08, destinados à verificação de funcionalidades como consulta, autenticação, envio e processamento de solicitações e controle de acesso.
+
+Os resultados apresentados na documentação devem corresponder aos procedimentos efetivamente executados. A aprovação de uma solicitação do tipo `CRIAR`, por exemplo, não deve ser apresentada como validação da operação `ATUALIZAR` quando esta não tiver sido testada.
+
+## Direitos autorais
+
+Este repositório apresenta o desenvolvimento do projeto Acervo Rondoniense, incluindo sua implementação e documentação.
+
+Os materiais, códigos e demais conteúdos de terceiros eventualmente utilizados permanecem sujeitos às respectivas licenças e condições de uso. A utilização ou redistribuição dos materiais deste projeto deve respeitar os direitos autorais aplicáveis e as licenças dos componentes e dependências utilizados.
