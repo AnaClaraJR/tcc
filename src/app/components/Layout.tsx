@@ -1,17 +1,20 @@
-import { Outlet } from 'react-router';
-import { Header } from './Header';
-import { Footer } from './Footer';
-import { Toaster } from './ui/sonner';
+import type { Metadata } from 'next';
+import '../styles/index.css';
 
-export function Layout() {
+export const metadata: Metadata = {
+  title: 'projeto_tcc',
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <div className="flex flex-col min-h-screen">
-      <Header />
-      <main className="flex-1">
-        <Outlet />
-      </main>
-      <Footer />
-      <Toaster />
-    </div>
+    <html lang="pt-BR">
+      <body>
+        <div id="root">{children}</div>
+      </body>
+    </html>
   );
 }
