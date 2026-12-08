@@ -138,8 +138,6 @@ npm install
 npm run dev
 ```
 
-As variáveis de ambiente devem ser configuradas localmente, conforme os nomes utilizados pela aplicação. Não compartilhe arquivos `.env` nem publique chaves privadas ou credenciais no repositório.
-
 ## Testes
 
 O projeto possui cenários de teste identificados de CT01 a CT08, destinados à verificação de funcionalidades como consulta, autenticação, envio e processamento de solicitações e controle de acesso.
