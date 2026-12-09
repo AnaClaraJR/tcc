@@ -20,7 +20,7 @@ export function Header() {
   const navigate = useNavigate();
   const { user, profile, isAdmin: authIsAdmin } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const isAdmin = authIsAdmin || user?.email === 'anaclaralovely2@gmail.com';
+   const isAdmin = authIsAdmin;
 
   const navItems = [
     { label: 'Início', path: '/' },
