@@ -21,7 +21,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<any>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -47,11 +46,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return () => subscription.unsubscribe();
   }, []);
 
-  const value = {
-    user,
-    loading,
-    isAdmin: user?.email === 'admin@example.com', 
-  };
+    const isAdmin = user?.app_metadata?.is_admin === true;
 
   return (
     <AuthContext.Provider value={{ user, loading, isAdmin, profile }}>
