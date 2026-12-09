@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 import { Layout } from './components/Layout';
+import { RequireAdmin } from './components/RequireAdmin';
 import { Home } from './pages/Home';
 import { Patrimonios } from './pages/Patrimonios';
 import { PatrimonioDetalhes } from './pages/PatrimonioDetalhes';
@@ -25,14 +26,19 @@ export const router = createBrowserRouter([
       { path: 'patrimonios/:slug', Component: PatrimonioDetalhes },
       { path: 'busca-avancada', Component: BuscaAvancada },
       { path: 'sobre', Component: Sobre },
-      { path: 'admin', Component: Admin },
       { path: 'auth', Component: Auth },
       { path: 'redefinir-senha', Component: RedefinirSenha },
       { path: 'auth/callback', Component: AuthCallback },
       { path: 'minhas-contribuicoes', Component: MinhasContribuicoes },
       { path: 'nova-sugestao', Component: NovaSugestao },
       { path: 'editar-sugestao/:id', Component: EditarSugestao },
-      { path: 'admin/dashboard', Component: AdminDashboard },
+      {
+        Component: RequireAdmin,
+        children: [
+          { path: 'admin', Component: Admin },
+          { path: 'admin/dashboard', Component: AdminDashboard },
+        ],
+      },
       { path: '*', Component: NotFound },
     ],
   },
